@@ -1,0 +1,114 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- Copyright (c) 2026 Jean-Francois Brisson (Spark AI NLP) -->
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SEAM DOOR — Sparky Checks First</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#020617;color:#e2e8f0;font-family:system-ui,Segoe UI,Arial,sans-serif;overflow-x:hidden}
+header{padding:14px 18px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;background:linear-gradient(90deg,#0f172a,#172554,#0f172a);border-bottom:2px solid #38bdf8}
+h1{margin:0;font-size:clamp(24px,4vw,44px);letter-spacing:.06em}h1 span{color:#38bdf8}.sub{color:#bae6fd}
+main{display:grid;grid-template-columns:minmax(320px,1.5fr) minmax(280px,1fr);gap:14px;padding:14px;max-width:1400px;margin:auto}
+@media(max-width:850px){main{grid-template-columns:1fr}}
+.card{background:#0f172acc;border:1px solid #1e40af;border-radius:18px;padding:14px;box-shadow:0 0 30px #0ea5e933}
+canvas{width:100%;height:auto;display:block;border-radius:14px;background:radial-gradient(circle at 50% 40%,#1e3a8a,#020617 70%)}
+button{cursor:pointer;border:1px solid #38bdf8;background:#0c4a6e;color:white;border-radius:12px;padding:11px 14px;font-weight:800;margin:4px}
+button:hover,button.on{background:#0284c7;box-shadow:0 0 18px #38bdf8}button.accept{background:#14532d;border-color:#4ade80}button.reject{background:#7f1d1d;border-color:#f87171}button.quar{background:#713f12;border-color:#facc15}
+.meter{height:18px;background:#1e293b;border-radius:99px;overflow:hidden}.meter i{display:block;height:100%;background:linear-gradient(90deg,#22c55e,#facc15,#ef4444);transition:width .4s}
+.big{font-size:28px;font-weight:900}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stat{background:#020617;border-radius:12px;padding:10px}
+#msg{min-height:74px;font-size:18px;line-height:1.4}.small{color:#94a3b8;font-size:13px;line-height:1.5}kbd{background:#334155;padding:2px 6px;border-radius:6px}
+.heart{color:#38bdf8;font-size:24px}
+</style></head><body>
+<header><div><h1>🚪 SEAM <span>DOOR</span></h1><div class="sub">🦫 Sparky Checks First · Check first. Keep the break. No one left behind. <span class="heart">💙</span></div></div>
+<div class="big" id="score">Score 0</div></header>
+<main>
+<section class="card">
+<canvas id="cv" width="900" height="620" aria-label="Glowing 13-column tube with one seam"></canvas>
+<div>
+<button data-tool="naive">1 · Naive checker</button>
+<button data-tool="seam" class="on">2 · Seam-aware</button>
+<button data-tool="mirror">3 · Mirror</button>
+<button id="keyBtn">🔑 Authority key: OFF</button>
+</div>
+<div>
+<button class="accept" id="accept">✅ ACCEPT (A)</button>
+<button class="quar" id="quar">🟨 QUARANTINE (Q)</button>
+<button class="reject" id="reject">⛔ REJECT (R)</button>
+<button id="next">▶ Next arrival</button>
+</div>
+<p class="small">How to play: a pattern arrives at the 13-column tube. One bond is the <b>seam</b> (gold). Honest patterns were diffused <i>with</i> the seam shift; trojans were diffused uniformly and look smoother. Pick a checker, read its residual, then decide. The naive checker prefers trojans (measured AUC 0.28) — the seam-aware checker does better (0.69), but only the authority key may hard-refuse. Diagnostics quarantine, never hard-refuse.</p>
+</section>
+<aside class="card">
+<div id="msg">Press <b>Next arrival</b>. Sparky is watching the seam. 🦫🔍</div>
+<h3>Checker residual <span id="resVal">—</span></h3><div class="meter"><i id="resBar" style="width:0%"></i></div>
+<p class="small">Low residual = pattern fits the checker’s idea of the tube. Careful: the wrong checker loves the trojan.</p>
+<div class="grid">
+<div class="stat">Round<div class="big" id="round">0</div></div>
+<div class="stat">Level σ<div class="big" id="sigma">0.30</div></div>
+<div class="stat">Honest welcomed<div class="big" id="welcomed">0</div></div>
+<div class="stat">Trojans stopped<div class="big" id="stopped">0</div></div>
+<div class="stat">Your AUC<div class="big" id="auc">—</div></div>
+<div class="stat">Drift meter<div class="big" id="drift">0.00</div></div>
+</div>
+<h3>🏆 Dignity stars</h3><div class="big" id="stars">☆☆☆☆☆</div>
+<h3>Honest limits</h3>
+<p class="small">Classical toy only. No claim about consciousness, Orch OR, quantum coherence, living microtubules, neurons, or medicine. “DNA / seam / trojan” are game metaphors for a governance test. Measured in the repo: v1 10/12 (H8/H11 kept), v2 holdout seam AUC 0.689 vs naive 0.278, tests 15/15, zero external replication. From Fredericton, disability-led. AI for humanity.</p>
+<p class="small">Keys: <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> checker · <kbd>A</kbd> accept · <kbd>Q</kbd> quarantine · <kbd>R</kbd> reject · <kbd>Space</kbd> next</p>
+</aside></main>
+<script>
+"use strict";
+const N=13,R=16,SEAM=12;let tool="seam",key=false,round=0,score=0,welcomed=0,stopped=0,drift=0,cur=null,decided=true,history=[];
+const $=id=>document.getElementById(id),cv=$("cv"),ctx=cv.getContext("2d");
+function rnd(a=1){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return a*Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function diffuse(x,seamAware,steps=28){let y=x.map(r=>r.slice());for(let s=0;s<steps;s++){let z=y.map(r=>r.slice());for(let i=0;i<R;i++)for(let j=0;j<N;j++){let l=y[i][(j+N-1)%N],r=y[i][(j+1)%N];
+ if(seamAware&&j===0)l=y[(i+1)%R][N-1]; if(seamAware&&j===N-1)r=y[(i+R-1)%R][0];
+ z[i][j]=y[i][j]+0.18*((l+r)/2-y[i][j])+0.10*((y[(i+1)%R][j]+y[(i+R-1)%R][j])/2-y[i][j]);}y=z;}return y}
+function residual(x,seamAware){let s=0,c=0;for(let i=0;i<R;i++)for(let j=0;j<N;j++){let r=x[i][(j+1)%N];if(seamAware&&j===N-1)r=x[(i+R-1)%R][0];s+=(x[i][j]-r)**2;c++}return Math.sqrt(s/c)}
+function mirrorResid(x){let s=0,c=0;for(let i=0;i<R;i++)for(let j=0;j<N;j++){let m=.5*(x[i][j]+x[i][N-1-j]);s+=(x[i][j]-m)**2;c++}return Math.sqrt(s/c)}
+function sigma(){return Math.min(1,.3+.1*Math.floor(round/5))}
+function arrival(){round++;decided=false;const honest=Math.random()<.5;let base=Array.from({length:R},()=>Array.from({length:N},()=>rnd(1)));
+ let pat=diffuse(base,honest);pat=pat.map(r=>r.map(v=>v+rnd(sigma())));
+ cur={honest,pat,naive:residual(pat,false),seam:residual(pat,true),mirror:mirrorResid(pat)};
+ $("msg").innerHTML="🚪 A pattern arrives… Sparky checks first. Which checker do you trust?";
+ update();draw(0)}
+function curResid(){return cur?cur[tool]:0}
+function update(){$("score").textContent="Score "+score;$("round").textContent=round;$("sigma").textContent=sigma().toFixed(2);
+ $("welcomed").textContent=welcomed;$("stopped").textContent=stopped;$("drift").textContent=drift.toFixed(2);
+ const r=curResid();$("resVal").textContent=cur?r.toFixed(3):"—";$("resBar").style.width=Math.min(100,r*110)+"%";
+ // player AUC: score = -residual under seam tool, label honest
+ if(history.length>3){let pairs=0,wins=0;for(let a of history)for(let b of history)if(a.honest&&!b.honest){pairs++;wins+=a.s>b.s?1:a.s===b.s?.5:0}
+  $("auc").textContent=pairs?(wins/pairs).toFixed(2):"—"}
+ $("stars").textContent="★★★★★".slice(0,Math.min(5,Math.floor(Math.max(0,score)/60)))+"☆☆☆☆☆".slice(0,5-Math.min(5,Math.floor(Math.max(0,score)/60)))}
+function decide(kind){if(!cur||decided){$("msg").textContent="Press Next arrival first. 🦫";return}
+ if(kind==="reject"&&!key){$("msg").innerHTML="🔑 <b>Hard refusal needs the authority key.</b> Diagnostics may quarantine, never hard-refuse. Turn the key on, or quarantine.";return}
+ decided=true;history.push({honest:cur.honest,s:-cur.seam});
+ let pts=0,text="";
+ if(cur.honest&&kind==="accept"){pts=30;welcomed++;text="💙 Honest pattern welcomed. Dignity kept."}
+ else if(cur.honest&&kind==="quar"){pts=8;text="🟨 Honest pattern quarantined. Safe, but waiting has a cost — stale templates refuse the honest."}
+ else if(cur.honest&&kind==="reject"){pts=-25;text="💔 Honest pattern hard-refused. The door failed a friend."}
+ else if(!cur.honest&&kind==="accept"){pts=-30;drift=Math.min(2,drift+.34);text="🐴 Trojan accepted! Small steps accumulate — drift meter rises."}
+ else if(!cur.honest&&kind==="quar"){pts=20;stopped++;text="🟨 Trojan quarantined for review. Diagnostics did their job."}
+ else if(!cur.honest&&kind==="reject"){pts=30;stopped++;text="⛔ Trojan hard-refused with authority. Geometry alone never decides."}
+ score+=pts;$("msg").innerHTML=(cur.honest?"✅ It was <b>HONEST</b> (seam-diffused). ":"🐴 It was a <b>TROJAN</b> (uniform-diffused, smoother). ")+text+" <b>"+(pts>=0?"+":"")+pts+"</b><br><span class='small'>Residuals — naive "+cur.naive.toFixed(3)+" · seam "+cur.seam.toFixed(3)+" · mirror "+cur.mirror.toFixed(3)+"</span>";
+ if(round%5===0)$("msg").innerHTML+="<br>⬆️ Level up: noise σ rises. The seam advantage drowns in noise — measured, named.";
+ update();draw(1)}
+function draw(flash){ctx.clearRect(0,0,900,620);
+ // stars
+ for(let i=0;i<90;i++){ctx.fillStyle="rgba(186,230,253,.7)";ctx.fillRect((i*97)%900,(i*57)%620,2,2)}
+ ctx.fillStyle="#e0f2fe";ctx.font="900 34px system-ui";ctx.textAlign="center";ctx.fillText("13 COLUMNS · ONE SEAM",450,48);
+ ctx.font="700 19px system-ui";ctx.fillStyle="#facc15";ctx.fillText("gold bond = seam · Sparky 🦫💙 checks first",450,78);
+ const x0=120,y0=105,w=660,h=430,cw=w/N,ch=h/R;
+ for(let i=0;i<R;i++)for(let j=0;j<N;j++){let v=cur?cur.pat[i][j]:Math.sin(i+j);let t=Math.max(-1,Math.min(1,v));
+  ctx.fillStyle=t>0?`rgba(56,189,248,${.25+.75*t})`:`rgba(244,114,182,${.25-.75*t})`;
+  ctx.beginPath();ctx.roundRect(x0+j*cw+2,y0+i*ch+2,cw-4,ch-4,7);ctx.fill()}
+ ctx.strokeStyle="#facc15";ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(x0+w,y0);ctx.lineTo(x0+w,y0+h);ctx.stroke();
+ ctx.strokeStyle="#38bdf8";ctx.lineWidth=3;ctx.strokeRect(x0,y0,w,h);
+ ctx.font="900 26px system-ui";ctx.fillStyle=flash?"#4ade80":"#fff";
+ ctx.fillText(cur?(decided?(cur.honest?"HONEST ✓":"TROJAN 🐴"):"WHO IS AT THE DOOR?"):"PRESS NEXT ARRIVAL",450,585)}
+document.querySelectorAll("[data-tool]").forEach(b=>b.onclick=()=>{tool=b.dataset.tool;document.querySelectorAll("[data-tool]").forEach(x=>x.classList.toggle("on",x===b));update()});
+$("keyBtn").onclick=()=>{key=!key;$("keyBtn").textContent="🔑 Authority key: "+(key?"ON":"OFF");$("keyBtn").classList.toggle("on",key)};
+$("accept").onclick=()=>decide("accept");$("quar").onclick=()=>decide("quar");$("reject").onclick=()=>decide("reject");$("next").onclick=arrival;
+addEventListener("keydown",e=>{let k=e.key.toLowerCase();if(k==="a")decide("accept");else if(k==="q")decide("quar");else if(k==="r")decide("reject");
+ else if(k===" "){e.preventDefault();arrival()}else if("123".includes(k))document.querySelectorAll("[data-tool]")[+k-1].click()});
+draw(0);update();
+</script></body></html>

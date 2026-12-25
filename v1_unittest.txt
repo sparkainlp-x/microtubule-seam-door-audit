@@ -1,0 +1,13 @@
+test_auc (test_sim.TestSeam.test_auc) ... ok
+test_authority (test_sim.TestSeam.test_authority) ... ok
+test_diffuse_normalised (test_sim.TestSeam.test_diffuse_normalised) ... ok
+test_mirror_fixed_column_13 (test_sim.TestSeam.test_mirror_fixed_column_13) ... ok
+test_mirror_symmetric_idempotent (test_sim.TestSeam.test_mirror_symmetric_idempotent) ... ok
+test_odd_fraction_symmetric_zero (test_sim.TestSeam.test_odd_fraction_symmetric_zero) ... ok
+test_run_score_shape (test_sim.TestSeam.test_run_score_shape) ... ok
+test_seam_resid_shifted_pattern (test_sim.TestSeam.test_seam_resid_shifted_pattern) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.037s
+
+OK

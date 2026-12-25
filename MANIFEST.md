@@ -1,0 +1,24 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- Copyright (c) 2026 Jean-Francois Brisson (Spark AI NLP) -->
+
+# Manifest
+
+| file | sha256 |
+|---|---|
+| README.md | 9f55bb57cc14aa94401a3940fcaed9787d6c8c3bfe1c84cdefc7de1597824400 |
+| REPORT-v1.md | 22dc9b69c7a6a9cb947a5c9f67606931ffc3344cd9949ed0662c84dd18a9a893 |
+| REPORT-v2.md | d0be4191984236ee7d40ee2b56a319614cb7f8ffe461464627ccf51f6e9ce9fc |
+| game.html | dfe7ea5832dfe35ce0075708e0401ad65b07c1456ebed0f55c906de3c654168b |
+| prereg.md | f18a259119ad595f932db7faa91360fff79cf8cee60aca11013a0a0d57a67c28 |
+| prereg_v2.md | b43d0b97cbe4a9d5607e13cf7324793a68b89bedd258de387bed65ac1938313c |
+| results.json | 082ce42ef2f384764004a781c5d832b1ea47df7f0f1f594666b9dfc596a2a549 |
+| results.md | 22dc9b69c7a6a9cb947a5c9f67606931ffc3344cd9949ed0662c84dd18a9a893 |
+| results_v2.json | e50ee0a5fb453a7c8228fc8faabe765e0be24ada4759dc4bedf8c1b5ba703abc |
+| results_v2.md | c9f3541419ec86c1b492677a822f1d02690054633e75e93946eec734253cf5c7 |
+| schema_v2.json | 7d952f202b00111f54cd87d5769646264023df45899fd998d4b423a657926b40 |
+| sim.py | 5af3a039d695284d7b566882fbdfb44f7eb00f988a42094f222fc3364938b4c9 |
+| sim_v2.py | 677efd11f8aa0b51495da7786055b11f259000ef063131f336159f7772a1a07f |
+| test_sim.py | 638af8e168284460ac7a5ddb695e7612b15fcd92ca7a2219940fc462367bc3b8 |
+| test_sim_v2.py | ccc2dbff7061557e9a0dd752d7f6c2db40520f9412a91cb6fd6b98e2bf18f0c5 |
+| v1_frozen_sha256.txt | 065ca0ea4259d8d47cd3b677739f82131974ea9eb3c9823518224798f6fe53c1 |
+| v1_unittest.txt | 4cd4b2d5d98431af63fb4f751ef91045753394f655cd931a13bfb91c3373167b |
