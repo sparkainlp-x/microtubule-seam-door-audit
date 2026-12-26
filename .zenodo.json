@@ -1,0 +1,30 @@
+{
+  "access_right": "open",
+  "creators": [
+    {
+      "affiliation": "Spark AI NLP, Fredericton, New Brunswick, Canada",
+      "name": "Brisson, Jean-Fran\u00e7ois",
+      "orcid": "0009-0000-9778-5374"
+    }
+  ],
+  "description": "<p>A pretend tube with one seam: we check if knowing where the seam is helps the door, and we say plainly when it does not. Classical toy only; no claim about consciousness, Orch OR, quantum coherence, living microtubules, neurons, anesthetics, or medicine. v1 FAILs (H8, H11) kept. Zero external replication so far.</p>",
+  "keywords": [
+    "microtubule",
+    "seam",
+    "door audit",
+    "classical toy",
+    "negative results"
+  ],
+  "language": "eng",
+  "license": "AGPL-3.0-only",
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/sparkainlp-x/microtubule-seam-door-audit",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
+  ],
+  "title": "Microtubule Seam Door Audit",
+  "upload_type": "software",
+  "version": "2.0.0"
+}
