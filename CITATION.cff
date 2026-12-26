@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata from this file."
+title: "Microtubule Seam Door Audit"
+type: software
+authors:
+  - family-names: "Brisson"
+    given-names: "Jean-François"
+    orcid: "https://orcid.org/0009-0000-9778-5374"
+    affiliation: "Spark AI NLP, Fredericton, New Brunswick, Canada"
+repository-code: "https://github.com/sparkainlp-x/microtubule-seam-door-audit"
+version: "2.0.0"
+license: AGPL-3.0-only
+abstract: "A pretend tube with one seam: we check if knowing where the seam is helps the door, and we say plainly when it does not. Classical toy only; no claim about consciousness, Orch OR, quantum coherence, living microtubules, neurons, anesthetics, or medicine. v1 FAILs (H8, H11) kept. Zero external replication so far."
+keywords:
+  - "microtubule"
+  - "seam"
+  - "door audit"
+  - "classical toy"
+  - "negative results"
